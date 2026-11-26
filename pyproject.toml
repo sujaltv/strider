@@ -1,6 +1,6 @@
 [project]
     name = "strider"
-    version = "0.0.1"
+    version = "0.1.0"
     description = "STRIDER: a large-scale gait dataset"
     readme = "README.md"
     requires-python = ">=3.15"
