@@ -1,0 +1,18 @@
+[project]
+    name = "strider"
+    version = "0.0.1"
+    description = "STRIDER: a large-scale gait dataset"
+    readme = "README.md"
+    requires-python = ">=3.15"
+    dependencies = [
+    ]
+
+[project.scripts]
+    strider = "strider.cli:main"
+
+[build-system]
+    requires = ["uv_build>=0.13.10"]
+    build-backend = "uv_build"
+
+[tool.uv.build-backend]
+    module-root = "."

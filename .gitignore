@@ -1,0 +1,17 @@
+*
+
+!.gitignore
+
+!README.md
+!LICENCE
+
+!.python-version
+!pyproject.toml
+
+!docs/
+!docs/*
+!docs/**
+
+!strider/
+!strider/*
+!strider/**
