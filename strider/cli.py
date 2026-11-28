@@ -7,6 +7,33 @@ _FS = {
 }
 
 
+def __cells(text: str) -> tuple[str, tuple[int, int]]:
+    r"""Returns the plot and its rows and columns of cells, from
+    ``NAME=MxN`` (`e.g.`, ``distance=1x4``).
+
+    :raises ArgumentTypeError: Raises an error if ``text`` is not of that
+        form or names no plot.
+    """
+
+    from argparse import ArgumentTypeError
+    from re import fullmatch
+
+    from strider.stats import PLOTS
+
+    found = fullmatch(r"([a-z0-9-]+)=([1-9][0-9]*)x([1-9][0-9]*)", text)
+
+    if found is None:
+        raise ArgumentTypeError(
+            f"{text!r} is not NAME=MxN (rows by columns, e.g., distance=1x4)."
+        )
+    if found[1] not in PLOTS:
+        raise ArgumentTypeError(
+            f"{found[1]!r} is no plot; the plots are {', '.join(PLOTS)}."
+        )
+
+    return found[1], (int(found[2]), int(found[3]))
+
+
 def get_parser():
     from argparse import ArgumentParser
     from pathlib import Path
@@ -58,6 +85,55 @@ def get_parser():
         # none of the conversions needs a GPU
         fs_command.set_defaults(platform_device="cpu")
 
+    from strider.stats import PLOTS
+
+    stats_parser = commands_parser.add_parser(
+        "stats", description="Plot the statistics of the dataset"
+    )
+    stats_parser.add_argument(
+        "--dataset",
+        type=Path,
+        required=True,
+        help="Root of the flat structure or of the shards",
+    )
+    stats_parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path(".output/graphics/stats"),
+        help="Where the plots go (default: .output/graphics/stats)",
+    )
+    stats_parser.add_argument(
+        "--annotations",
+        help="Version of the annotations (default: the latest)",
+    )
+    stats_parser.add_argument(
+        "--plots",
+        nargs="+",
+        choices=list(PLOTS),
+        metavar="NAME",
+        help=f"Plots to draw (default: all): {', '.join(PLOTS)}",
+    )
+    stats_parser.add_argument(
+        "--cells",
+        nargs="+",
+        type=__cells,
+        default=[],
+        metavar="NAME=MxN",
+        help="Rows by columns of cells of a plot (e.g., distance=1x4)",
+    )
+    stats_parser.add_argument(
+        "--format",
+        choices=["pdf", "png", "jpeg"],
+        default="pdf",
+        help="Format of the plots (default: pdf)",
+    )
+    stats_parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Read the headers of the videos again rather than reuse "
+        "stats.csv",
+    )
+
     return parser
 
 
@@ -107,6 +183,18 @@ def main():
                         args.dst,
                         args.annotations,
                     )
+        case "stats":
+            from strider.stats import stats
+
+            stats(
+                args.dataset,
+                args.output,
+                args.annotations,
+                args.plots,
+                dict(args.cells),
+                args.format,
+                args.refresh,
+            )
         case _:
             parser.print_help()
 
