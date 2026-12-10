@@ -1,0 +1,93 @@
+---
+notes:
+- PoseNormalize first in every Compose; COCO joints
+stages:
+- base: gaittr/gaittr_CCPG.yaml
+  config:
+    data_cfg:
+      dataset_name: STRIDER
+      remove_no_gallery: false
+      frame_threshold: 0
+      test_dataset_name: STRIDER
+      dataset_class: strider.train.data.Segments
+      inputs:
+      - 3-pose2d
+      cache: false
+    evaluator_cfg:
+      enable_float16: false
+      restore_ckpt_strict: true
+      restore_hint: 40000
+      save_name: GaitTR-CCPG
+      eval_func: evaluate_CCPG
+      sampler:
+        batch_size: 4
+        sample_type: all_ordered
+        type: InferenceSampler
+      metric: euc
+      transform:
+      - type: Compose
+        trf_cfg:
+        - type: PoseNormalize
+        - type: GaitTRMultiInput
+          joint_format: coco
+        - type: SkeletonInput
+    loss_cfg:
+      type: TripletLoss
+      margin: 0.3
+      log_prefix: triplet
+    model_cfg:
+      model: GaitTR
+      in_channels:
+      - 10
+      - 64
+      - 64
+      - 128
+      - 256
+      num_class: 128
+      joint_format: coco
+    optimizer_cfg:
+      lr: 0.001
+      solver: Adam
+      weight_decay: 2.0e-05
+    scheduler_cfg:
+      three_phase: true
+      max_lr: 0.001
+      div_factor: 100
+      final_div_factor: 1000.0
+      total_steps: 40000
+      pct_start: 0.475
+      scheduler: OneCycleLR
+    trainer_cfg:
+      enable_float16: false
+      log_iter: 100
+      with_test: false
+      restore_ckpt_strict: false
+      save_name: GaitTR-CCPG
+      sync_BN: true
+      total_iter: 40000
+      sampler:
+        batch_shuffle: false
+        batch_size:
+        - 32
+        - 4
+        frames_num_fixed: 60
+        frames_num_max: 50
+        frames_num_min: 25
+        sample_type: fixed_ordered
+        frames_skip_num: 0
+        type: TripletSampler
+      transform:
+      - type: Compose
+        trf_cfg:
+        - type: PoseNormalize
+        - type: PointNoise
+          std: 0.3
+        - type: InversePosesPre
+          joint_format: coco
+          probability: 0.1
+        - type: JointNoise
+          std: 0.3
+        - type: GaitTRMultiInput
+          joint_format: coco
+        - type: SkeletonInput
+...

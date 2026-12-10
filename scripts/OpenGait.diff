@@ -1,0 +1,520 @@
+diff -ruN a/opengait/data/collate_fn.py b/opengait/data/collate_fn.py
+--- a/opengait/data/collate_fn.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/data/collate_fn.py	2026-11-27 22:57:37.000000000 -0500
+@@ -1,7 +1,7 @@
+ import math
+ import random
+ import numpy as np
+-from utils import get_msg_mgr
++from opengait.utils import get_msg_mgr
+ 
+ 
+ class CollateFn(object):
+diff -ruN a/opengait/data/dataset.py b/opengait/data/dataset.py
+--- a/opengait/data/dataset.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/data/dataset.py	2026-11-27 22:57:37.000000000 -0500
+@@ -3,7 +3,7 @@
+ import os.path as osp
+ import torch.utils.data as tordata
+ import json
+-from utils import get_msg_mgr, is_bool_list, is_int_list
++from opengait.utils import get_msg_mgr, is_bool_list, is_int_list
+ 
+ import torch
+ from pathlib import Path
+diff -ruN a/opengait/data/transform.py b/opengait/data/transform.py
+--- a/opengait/data/transform.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/data/transform.py	2026-11-27 22:57:37.000000000 -0500
+@@ -4,8 +4,8 @@
+ import cv2
+ import math
+ from einops import rearrange
+-from data import transform as base_transform
+-from utils import is_list, is_dict, get_valid_args
++from opengait.data import transform as base_transform
++from opengait.utils import is_list, is_dict, get_valid_args
+ 
+ 
+ class NoOperation():
+@@ -518,6 +518,40 @@
+         return data
+ 
+ 
++class PoseNormalize(object):
++    """
++    Rescale a (T,17,3) COCO-17 pose sequence (x, y, score) so that the
++    median body height is `height` pixels, centred on the hip centre at
++    `centre` (x, y; default (128, 128)). Missing joints (score 0) become
++    x = y = 0 so that NormalizeEmpty still finds them; frames with no
++    joints stay all zero.
++    """
++    def __init__(self, height=256, centre=(128, 128)):
++        self.height = height
++        self.centre = np.asarray(centre, dtype=np.float32)
++
++    def __call__(self, data):
++        data = np.array(data, dtype=np.float32)
++        present = data[:, :, 2] > 0
++        out = np.zeros_like(data)
++        out[:, :, 2] = data[:, :, 2]
++        has = present.any(axis=1)
++        if not has.any():
++            return out
++        y = np.where(present, data[:, :, 1], np.nan)
++        span = np.nanmax(y[has], axis=1) - np.nanmin(y[has], axis=1)
++        span = np.median(span)
++        s = self.height / span if span > 0 else 1.0
++        hips = present[:, 11] & present[:, 12]
++        n = np.maximum(present.sum(axis=1, keepdims=True), 1)
++        mean = (data[:, :, :2] * present[..., None]).sum(axis=1) / n
++        centre = np.where(hips[:, None],
++                          (data[:, 11, :2] + data[:, 12, :2]) / 2, mean)
++        xy = (data[:, :, :2] - centre[:, None, :]) * s + self.centre
++        out[:, :, :2] = np.where(present[..., None], xy, 0)
++        return out
++
++
+ class NormalizeEmpty(object):
+     """
+     Normliza Empty Joint
+diff -ruN a/opengait/evaluation/evaluator.py b/opengait/evaluation/evaluator.py
+--- a/opengait/evaluation/evaluator.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/evaluation/evaluator.py	2026-11-27 22:57:37.000000000 -0500
+@@ -1,7 +1,7 @@
+ import os
+ from time import strftime, localtime
+ import numpy as np
+-from utils import get_msg_mgr, mkdir
++from opengait.utils import get_msg_mgr, mkdir
+ 
+ from .metric import mean_iou, cuda_dist, compute_ACC_mAP, evaluate_rank, evaluate_many
+ from .re_rank import re_ranking
+diff -ruN a/opengait/evaluation/metric.py b/opengait/evaluation/metric.py
+--- a/opengait/evaluation/metric.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/evaluation/metric.py	2026-11-27 22:57:37.000000000 -0500
+@@ -2,7 +2,7 @@
+ import numpy as np
+ import torch.nn.functional as F
+ 
+-from utils import is_tensor
++from opengait.utils import is_tensor
+ 
+ 
+ def cuda_dist(x, y, metric='euc'):
+diff -ruN a/opengait/__init__.py b/opengait/__init__.py
+--- a/opengait/__init__.py	1969-12-31 19:00:00.000000000 -0500
++++ b/opengait/__init__.py	2026-11-27 23:10:11.000000000 -0500
+@@ -0,0 +1,3 @@
++# the upstream commit (github.com/ShiqiYu/OpenGait) on which this fork is
++# based
++base = "0efafd4"
+diff -ruN a/opengait/modeling/base_model.py b/opengait/modeling/base_model.py
+--- a/opengait/modeling/base_model.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/base_model.py	2026-11-27 22:58:17.000000000 -0500
+@@ -16,6 +16,7 @@
+ import torch.optim as optim
+ import torch.utils.data as tordata
+ 
++from importlib import import_module
+ from tqdm import tqdm
+ from torch.cuda.amp import autocast
+ from torch.cuda.amp import GradScaler
+@@ -24,15 +25,15 @@
+ 
+ from . import backbones
+ from .loss_aggregator import LossAggregator
+-from data.transform import get_transform
+-from data.collate_fn import CollateFn
+-from data.dataset import DataSet
+-import data.sampler as Samplers
+-from utils import Odict, mkdir, ddp_all_gather
+-from utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
+-from evaluation import evaluator as eval_functions
+-from utils import NoOp
+-from utils import get_msg_mgr
++from opengait.data.transform import get_transform
++from opengait.data.collate_fn import CollateFn
++from opengait.data.dataset import DataSet
++import opengait.data.sampler as Samplers
++from opengait.utils import Odict, mkdir, ddp_all_gather
++from opengait.utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
++from opengait.evaluation import evaluator as eval_functions
++from opengait.utils import NoOp
++from opengait.utils import get_msg_mgr
+ 
+ __all__ = ['BaseModel']
+ 
+@@ -156,8 +157,9 @@
+             self.evaluator_trfs = get_transform(
+                 cfgs['evaluator_cfg']['transform'])
+ 
+-        self.device = torch.distributed.get_rank()
+-        torch.cuda.set_device(self.device)
++        # the device that the launcher set for this rank, which need not be
++        # the global rank (several nodes, or a launcher such as DDPW)
++        self.device = torch.cuda.current_device()
+         self.to(device=torch.device(
+             "cuda", self.device))
+ 
+@@ -204,7 +206,12 @@
+ 
+     def get_loader(self, data_cfg, train=True):
+         sampler_cfg = self.cfgs['trainer_cfg']['sampler'] if train else self.cfgs['evaluator_cfg']['sampler']
+-        dataset = DataSet(data_cfg, train)
++        # a dataset class of the user's, named by its import path
++        if 'dataset_class' in data_cfg:
++            module, name = data_cfg['dataset_class'].rsplit('.', 1)
++            dataset = getattr(import_module(module), name)(data_cfg, train)
++        else:
++            dataset = DataSet(data_cfg, train)
+ 
+         Sampler = get_attr_from([Samplers], sampler_cfg['type'])
+         vaild_args = get_valid_args(Sampler, sampler_cfg, free_keys=[
+@@ -250,7 +257,7 @@
+         load_ckpt_strict = self.engine_cfg['restore_ckpt_strict']
+ 
+         checkpoint = torch.load(save_name, map_location=torch.device(
+-            "cuda", self.device))
++            "cuda", self.device), weights_only=True)
+         model_state_dict = checkpoint['model']
+ 
+         if not load_ckpt_strict:
+diff -ruN a/opengait/modeling/loss_aggregator.py b/opengait/modeling/loss_aggregator.py
+--- a/opengait/modeling/loss_aggregator.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/loss_aggregator.py	2026-11-27 22:57:37.000000000 -0500
+@@ -3,9 +3,9 @@
+ import torch
+ import torch.nn as nn
+ from . import losses
+-from utils import is_dict, get_attr_from, get_valid_args, is_tensor, get_ddp_module
+-from utils import Odict
+-from utils import get_msg_mgr
++from opengait.utils import is_dict, get_attr_from, get_valid_args, is_tensor, get_ddp_module
++from opengait.utils import Odict
++from opengait.utils import get_msg_mgr
+ 
+ 
+ class LossAggregator(nn.Module):
+diff -ruN a/opengait/modeling/losses/base.py b/opengait/modeling/losses/base.py
+--- a/opengait/modeling/losses/base.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/losses/base.py	2026-11-27 22:57:37.000000000 -0500
+@@ -1,9 +1,9 @@
+ from ctypes import ArgumentError
+ import torch.nn as nn
+ import torch
+-from utils import Odict
++from opengait.utils import Odict
+ import functools
+-from utils import ddp_all_gather
++from opengait.utils import ddp_all_gather
+ 
+ 
+ def gather_and_scale_wrapper(func):
+diff -ruN a/opengait/modeling/losses/bce.py b/opengait/modeling/losses/bce.py
+--- a/opengait/modeling/losses/bce.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/losses/bce.py	2026-11-27 22:57:37.000000000 -0500
+@@ -1,6 +1,6 @@
+ import torch
+ from .base import BaseLoss
+-from evaluation import mean_iou
++from opengait.evaluation import mean_iou
+ 
+ 
+ class BinaryCrossEntropyLoss(BaseLoss):
+diff -ruN a/opengait/modeling/models/BigGait.py b/opengait/modeling/models/BigGait.py
+--- a/opengait/modeling/models/BigGait.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/BigGait.py	2026-11-27 22:58:17.000000000 -0500
+@@ -118,7 +118,7 @@
+     def init_DINOv2(self):
+         self.backbone = vit_small(logger = self.msg_mgr)
+         self.msg_mgr.log_info(f'load model from: {self.pretrained_dinov2}')
+-        pretrain_dict = torch.load(self.pretrained_dinov2)
++        pretrain_dict = torch.load(self.pretrained_dinov2, weights_only=True)
+         msg = self.backbone.load_state_dict(pretrain_dict, strict=True)
+         n_parameters = sum(p.numel() for p in self.backbone.parameters())
+         self.msg_mgr.log_info('Missing keys: {}'.format(msg.missing_keys))
+@@ -128,7 +128,7 @@
+ 
+     def init_Mask_Branch(self):
+         self.msg_mgr.log_info(f'load model from: {self.pretrained_mask_branch}')
+-        load_dict = torch.load(self.pretrained_mask_branch, map_location=torch.device("cpu"))['model']
++        load_dict = torch.load(self.pretrained_mask_branch, map_location=torch.device("cpu"), weights_only=True)['model']
+         msg = self.Mask_Branch.load_state_dict(load_dict, strict=True)
+         n_parameters = sum(p.numel() for p in self.Mask_Branch.parameters())
+         self.msg_mgr.log_info('Missing keys: {}'.format(msg.missing_keys))
+diff -ruN a/opengait/modeling/models/BigGait_utils/BigGait_GaitBase.py b/opengait/modeling/models/BigGait_utils/BigGait_GaitBase.py
+--- a/opengait/modeling/models/BigGait_utils/BigGait_GaitBase.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/BigGait_utils/BigGait_GaitBase.py	2026-11-27 22:57:37.000000000 -0500
+@@ -132,7 +132,7 @@
+         return x
+ 
+ 
+-from utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
++from opengait.utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
+ from ... import backbones
+ class Baseline(nn.Module):
+     def __init__(self, model_cfg):
+diff -ruN a/opengait/modeling/models/BiggerGait_DINOv2.py b/opengait/modeling/models/BiggerGait_DINOv2.py
+--- a/opengait/modeling/models/BiggerGait_DINOv2.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/BiggerGait_DINOv2.py	2026-11-27 22:58:17.000000000 -0500
+@@ -104,7 +104,7 @@
+ 
+     def init_Mask_Branch(self):
+         self.msg_mgr.log_info(f'load model from: {self.pretrained_mask_branch}')
+-        load_dict = torch.load(self.pretrained_mask_branch, map_location=torch.device("cpu"))['model']
++        load_dict = torch.load(self.pretrained_mask_branch, map_location=torch.device("cpu"), weights_only=True)['model']
+         msg = self.Mask_Branch.load_state_dict(load_dict, strict=True)
+         n_parameters = sum(p.numel() for p in self.Mask_Branch.parameters())
+         self.msg_mgr.log_info('Missing keys: {}'.format(msg.missing_keys))
+@@ -133,26 +133,14 @@
+         self.init_DINOv2()
+         self.init_Mask_Branch()
+         
+-        # # Cal GFlops
+-        if self.training:
+-            from fvcore.nn import FlopCountAnalysis
+-            self.eval()
+-            with torch.no_grad():
+-                device = torch.distributed.get_rank()
+-                inputs = ([[torch.randn((1,1,3,448,224),dtype=torch.float32).to(device), torch.rand(1,dtype=torch.float32).to(device)], None, None, None, None],)
+-                flops = FlopCountAnalysis(self.to(device), inputs).total()  / 1e9   # GFLOPs 
+-            self.train()
+-        
++        # FLOP count dropped: it needs fvcore, which only logs a number.
+         self.Backbone.eval()
+         self.Backbone.requires_grad_(False)
+         self.Mask_Branch.eval()
+         self.Mask_Branch.requires_grad_(False)
+         
+         n_parameters = sum(p.numel() for p in self.parameters())
+-        if self.training:
+-            self.msg_mgr.log_info('All Backbone Count: {:.5f}M, {:.2f} GFLOPs'.format(n_parameters / 1e6, flops))
+-        else:
+-            self.msg_mgr.log_info('All Backbone Count: {:.5f}M'.format(n_parameters / 1e6))
++        self.msg_mgr.log_info('All Backbone Count: {:.5f}M'.format(n_parameters / 1e6))
+             
+         self.msg_mgr.log_info("=> init successfully")
+ 
+diff -ruN a/opengait/modeling/models/denoisinggait.py b/opengait/modeling/models/denoisinggait.py
+--- a/opengait/modeling/models/denoisinggait.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/denoisinggait.py	2026-11-27 22:57:37.000000000 -0500
+@@ -4,7 +4,7 @@
+ from ..modules import SetBlockWrapper, HorizontalPoolingPyramid, PackSequenceWrapper, SeparateFCs, SeparateBNNecks, conv1x1, conv3x3, FlowFunc
+ import torch.optim as optim
+ from einops import rearrange
+-from utils import get_valid_args
++from opengait.utils import get_valid_args
+ import warnings
+ import random
+ from torchvision.utils import flow_to_image
+diff -ruN a/opengait/modeling/models/diffgait_utils/GaitBase_fusion_denoise_flow26_attn.py b/opengait/modeling/models/diffgait_utils/GaitBase_fusion_denoise_flow26_attn.py
+--- a/opengait/modeling/models/diffgait_utils/GaitBase_fusion_denoise_flow26_attn.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/diffgait_utils/GaitBase_fusion_denoise_flow26_attn.py	2026-11-27 22:57:37.000000000 -0500
+@@ -161,7 +161,7 @@
+         return x
+ 
+ 
+-from utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
++from opengait.utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
+ from ... import backbones
+ class GaitBaseFusion_denoise(nn.Module):
+     def __init__(self, model_cfg):
+diff -ruN a/opengait/modeling/models/foundationgait.py b/opengait/modeling/models/foundationgait.py
+--- a/opengait/modeling/models/foundationgait.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/foundationgait.py	2026-11-27 22:57:37.000000000 -0500
+@@ -10,12 +10,12 @@
+ from ..base_model import BaseModel
+ from ..multidataset_model import MultiDatasets
+ from ..modules import ParallelBN1d, SetBlockWrapper, HorizontalPoolingPyramid, PackSequenceWrapper, SeparateFCs, SeparateBNNecks, conv1x1, conv3x3, BasicBlock2D, BasicBlockP3D, BasicBlock3D
+-from utils import np2var, list2var, get_valid_args, ddp_all_gather
+-from data.transform import get_transform
++from opengait.utils import np2var, list2var, get_valid_args, ddp_all_gather
++from opengait.data.transform import get_transform
+ from einops import rearrange
+ 
+ 
+-from utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
++from opengait.utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
+ import copy
+ from lightly.models.utils import update_momentum
+ from lightly.utils.scheduler import cosine_schedule
+diff -ruN a/opengait/modeling/models/gaitedge.py b/opengait/modeling/models/gaitedge.py
+--- a/opengait/modeling/models/gaitedge.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/gaitedge.py	2026-11-27 22:57:37.000000000 -0500
+@@ -6,7 +6,7 @@
+ from .gaitgl import GaitGL
+ from ..modules import GaitAlign
+ from torchvision.transforms import Resize
+-from utils import get_valid_args, get_attr_from, is_list_or_tuple
++from opengait.utils import get_valid_args, get_attr_from, is_list_or_tuple
+ import os.path as osp
+ 
+ 
+diff -ruN a/opengait/modeling/models/gaitpart.py b/opengait/modeling/models/gaitpart.py
+--- a/opengait/modeling/models/gaitpart.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/gaitpart.py	2026-11-27 22:57:37.000000000 -0500
+@@ -2,7 +2,7 @@
+ import torch.nn as nn
+ from ..base_model import BaseModel
+ from ..modules import SetBlockWrapper, HorizontalPoolingPyramid, PackSequenceWrapper, SeparateFCs
+-from utils import clones
++from opengait.utils import clones
+ 
+ 
+ class BasicConv1d(nn.Module):
+diff -ruN a/opengait/modeling/models/gaitssb.py b/opengait/modeling/models/gaitssb.py
+--- a/opengait/modeling/models/gaitssb.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/gaitssb.py	2026-11-27 22:57:37.000000000 -0500
+@@ -7,8 +7,8 @@
+ from ..base_model import BaseModel
+ from ..modules import PackSequenceWrapper, HorizontalPoolingPyramid, SetBlockWrapper, ParallelBN1d, SeparateFCs
+ 
+-from utils import np2var, list2var, get_valid_args, ddp_all_gather
+-from data.transform import get_transform
++from opengait.utils import np2var, list2var, get_valid_args, ddp_all_gather
++from opengait.data.transform import get_transform
+ from einops import rearrange
+ 
+ # Modified from https://github.com/PatrickHua/SimSiam/blob/main/models/simsiam.py
+@@ -143,7 +143,7 @@
+ 
+ import torch.optim as optim
+ import numpy as np
+-from utils import get_valid_args, list2var
++from opengait.utils import get_valid_args, list2var
+ 
+ class no_grad(torch.no_grad):
+     def __init__(self, enable=True):
+diff -ruN a/opengait/modeling/models/swingait.py b/opengait/modeling/models/swingait.py
+--- a/opengait/modeling/models/swingait.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/models/swingait.py	2026-11-27 22:58:17.000000000 -0500
+@@ -670,7 +670,7 @@
+             logger (logging.Logger): The logger used to print
+                 debugging infomation.
+         """
+-        checkpoint = torch.load(self.pretrained, map_location='cpu')
++        checkpoint = torch.load(self.pretrained, map_location='cpu', weights_only=True)
+         state_dict = checkpoint['model']
+ 
+         # delete relative_position_index since we always re-init it
+@@ -782,7 +782,7 @@
+ import torch.optim as optim
+ import os.path as osp
+ from collections import OrderedDict
+-from utils import get_valid_args, get_attr_from
++from opengait.utils import get_valid_args, get_attr_from
+ 
+ class SwinGait(BaseModel):
+     def __init__(self, cfgs, training): 
+diff -ruN a/opengait/modeling/modules.py b/opengait/modeling/modules.py
+--- a/opengait/modeling/modules.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/modules.py	2026-11-27 22:57:37.000000000 -0500
+@@ -2,7 +2,7 @@
+ import numpy as np
+ import torch.nn as nn
+ import torch.nn.functional as F
+-from utils import clones, is_list_or_tuple
++from opengait.utils import clones, is_list_or_tuple
+ from torchvision.ops import RoIAlign
+ 
+ 
+diff -ruN a/opengait/modeling/multidataset_model.py b/opengait/modeling/multidataset_model.py
+--- a/opengait/modeling/multidataset_model.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/modeling/multidataset_model.py	2026-11-27 22:57:37.000000000 -0500
+@@ -7,20 +7,20 @@
+ from .base_model import BaseModel
+ from .modules import PackSequenceWrapper, HorizontalPoolingPyramid, SetBlockWrapper, ParallelBN1d, SeparateFCs
+ 
+-from utils import np2var, list2var, get_valid_args, ddp_all_gather
+-from data.transform import get_transform
++from opengait.utils import np2var, list2var, get_valid_args, ddp_all_gather
++from opengait.data.transform import get_transform
+ from einops import rearrange
+ 
+ from torch.cuda.amp import GradScaler, autocast
+-from utils import get_msg_mgr
++from opengait.utils import get_msg_mgr
+ import os.path as osp
+ from .loss_aggregator import LossAggregator
+-from evaluation import evaluator as eval_functions
+-from data.dataset import DataSet
+-import data.sampler as Samplers
+-from utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
++from opengait.evaluation import evaluator as eval_functions
++from opengait.data.dataset import DataSet
++import opengait.data.sampler as Samplers
++from opengait.utils import get_valid_args, is_list, is_dict, np2var, ts2np, list2var, get_attr_from
+ import torch.utils.data as tordata
+-from data.collate_fn import CollateFn
++from opengait.data.collate_fn import CollateFn
+ 
+ # Modified from https://github.com/PatrickHua/SimSiam/blob/main/models/simsiam.py
+ class MultiDatasets(BaseModel):
+diff -ruN a/opengait/utils/msg_manager.py b/opengait/utils/msg_manager.py
+--- a/opengait/utils/msg_manager.py	2026-11-28 00:45:12.000000000 -0500
++++ b/opengait/utils/msg_manager.py	2026-11-27 22:58:17.000000000 -0500
+@@ -6,7 +6,6 @@
+ import os.path as osp
+ from time import strftime, localtime
+ 
+-from torch.utils.tensorboard import SummaryWriter
+ from .common import is_list, is_tensor, ts2np, mkdir, Odict, NoOp
+ import logging
+ 
+@@ -20,6 +19,9 @@
+     def init_manager(self, save_path, log_to_file, log_iter, iteration=0):
+         self.iteration = iteration
+         self.log_iter = log_iter
++        # imported here, so that training without a summary needs no
++        # tensorboard
++        from torch.utils.tensorboard import SummaryWriter
+         mkdir(osp.join(save_path, "summary/"))
+         self.writer = SummaryWriter(
+             osp.join(save_path, "summary/"), purge_step=self.iteration)
+diff -ruN a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml	1969-12-31 19:00:00.000000000 -0500
++++ b/pyproject.toml	2026-11-27 22:58:38.000000000 -0500
+@@ -0,0 +1,43 @@
++[project]
++    name = "opengait"
++    # upstream carries no version; this is the date of upstream commit
++    # 0efafd4, on which this fork is based
++    version = "2026.7.13"
++    description = "OpenGait (github.com/ShiqiYu/OpenGait), packaged for STRIDER"
++    readme = "README.md"
++    requires-python = ">=3.10"
++    # upstream ships no licence file; its README says that OpenGait is only
++    # for academic purposes
++    dependencies = [
++        "einops>=0.8.0",
++        "imageio>=2.30.0",
++        "kornia>=0.7.1",
++        "lightly>=1.5.0",
++        "matplotlib>=3.8.0",
++        "numpy>=1.26.0",
++        "opencv-python-headless>=4.9.0",
++        "pillow>=10.0.0",
++        "pyyaml>=6.0.0",
++        "scikit-learn>=1.4.0",
++        "torch>=2.4.0",
++        "torchvision>=0.19.0",
++        "tqdm>=4.66.0",
++        "transformers>=4.40.0",
++    ]
++
++[project.optional-dependencies]
++    # only for the summaries of opengait/main.py
++    tensorboard = ["tensorboard>=2.16.0"]
++
++[build-system]
++    requires = ["hatchling>=1.25.0"]
++    build-backend = "hatchling.build"
++
++[tool.hatch.build.targets.wheel]
++    packages = ["opengait"]
++
++[tool.hatch.build.targets.wheel.force-include]
++    # the configs and the heat-map pretreatment live outside the package
++    # upstream; the package carries them, so that they are found installed
++    "configs" = "opengait/configs"
++    "datasets/pretreatment_heatmap.py" = "opengait/datasets/pretreatment_heatmap.py"

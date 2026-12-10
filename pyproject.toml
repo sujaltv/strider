@@ -14,9 +14,25 @@
         "torchcodec>=0.17.0",
     ]
 
+[dependency-groups]
+    # strider train: the OpenGait models and the inputs that they need
+    gait = [
+        "diffusers>=0.43.0",
+        # later releases need kornia-rs, which has no wheel for Python 3.15
+        # and does not build from source here
+        "kornia>=0.7.1,<0.7.2",
+        "opencv-python-headless>=5.1.0",
+        "opengait",
+        "scipy>=1.18.1",
+        "torchvision>=0.29.2",
+        "transformers>=5.24.1",
+    ]
+
 [tool.uv.sources]
     torch = [{ index = "pytorch-cu132", marker = "sys_platform == 'linux'" }]
     torchcodec = [{ index = "pytorch-cu132", marker = "sys_platform == 'linux'" }]
+    torchvision = [{ index = "pytorch-cu132", marker = "sys_platform == 'linux'" }]
+    opengait = { path = "lib/opengait", editable = false }
 
 [tool.uv]
     # torchcodec has Python 3.15 wheels only on the Linux CUDA index.

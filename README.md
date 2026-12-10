@@ -18,8 +18,9 @@ are discussed in the accompanying white paper.
 
 The source is written in Python 3.15. Dependencies and environments are managed
 with [`uv`](https://docs.astral.sh/uv/). If installed as a Python package in the
-path, the command `strider` will be available in the CLI (which is `main.py`),
-and `strider` is available as Python API (`from strider import ...`).
+path, the command `strider` will be available in the CLI (which is
+`./strider/cli.py`), and `strider` is available as Python API (`from strider
+import ...`).
 
 ### Installation
 
@@ -36,11 +37,16 @@ uv pip install git+https://github.com/sujaltv/strider.git
 uv add git+https://github.com/sujaltv/strider.git
 ```
 
-If working off of a cloned copy, instal the dependencies with `uv` in a virtual environment:
+If working off of a cloned copy, instal the dependencies with `uv` in a virtual
+environment:
 
 ```sh
 uv sync [--active] [--all-groups] [--all-extras]
 ```
+
+> [!IMPORTANT]
+> The above command will fail unless the patched version of OpenGait is
+> locally available (see the Training section below).
 
 ### Usage
 
@@ -233,6 +239,52 @@ The dataset can be structured in three ways, for three different purposes:
      --dst OPEN_GAIT_DIR \
      --annotations v0
    ```
+
+## Training
+
+The models with which the dataset is benchmarked come from their implementation
+in OpenGait. OpenGait is patched into an installable package, with a hook to
+read STRIDER and correct GPU placement under DDPW (which `strider train` uses
+for multi-GPU and SLURM runs). The patch is `./scripts/OpenGait.diff`. Within
+the project's environment, download, patch, and instal OpenGait with
+`./scripts/patch_opengait.sh` from the project root:
+
+```sh
+sh ./scripts/patch_opengait.sh
+```
+
+Configurations with which the models were trained are in `./configs`. To start
+training, run:
+
+```sh
+strider train \
+    --model MODEL_NAME \
+    --configs CONFIGS_DIR \
+    --dataset OPEN_GAIT_DIR \
+    --source FLAT_DIR \
+    --output DEST_DIR
+    ... # GPU/SLURM configs
+```
+
+`MODEL_NAME` corresponds to the file name of the configuration YAML files in
+`CONFIGS_DIR` (*e.g.*, `biggait`, `gaittr`, *etc*).
+
+Note that the inputs to some models are not readily available in the sharded or
+OpenGait-structure formats. These need to be computed before training, and the
+flag `--prepare` accomplishes this:
+
+```sh
+strider train \
+    --prepare \
+    ...
+```
+
+The following models require `--prepare`: `gaitedge`, `skeletongait`,
+`skeletongait++`, `multigait++`, and `denoisinggait`. The derived inputs are
+saved at `--derived DERIVED_DIR`, once per model; pass the same `--derived
+DERIVED_DIR` when training.
+
+For more CLI API, run `strider train --help`.
 
 ## Licensing
 

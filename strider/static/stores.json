@@ -1,0 +1,18 @@
+{
+    "heatmap": {
+        "heatmap": "uint8 (T, 2, 64, 64): the limb and the joint heat maps of 3-pose2d, by OpenGait's datasets/pretreatment_heatmap.py with configs/skeletongait/pretreatment_heatmap.yaml; a joint that is not finite after its normalisation draws nothing"
+    },
+    "multigait": {
+        "multigait": "uint8 (T, 5, 64, 44): 1-silhouettes; the classes of Gait3D-Parsing of 2-parts, times 20; and 5-oflow as a colour image (torchvision's flow_to_image, frame by frame), scaled to the canvas and cut as the silhouette is"
+    },
+    "gaitedge": {
+        "ratio": "float32 (T,): the width over the height of the tight box of the silhouette on the canvas; 0.5 if the silhouette is empty",
+        "sil": "uint8 (T, 64, 64): the silhouette on the canvas (0 or 255), cut at its tight box, resized with padding, by the nearest pixel",
+        "rgb": "uint8 (T, 3, 64, 64): 7-rgb, cut and resized as sil is, bilinearly"
+    },
+    "denoise": {
+        "index": "int64 (T',): at most 250 evenly spaced frames of the segment, the frames of the other two files",
+        "sil96": "uint8 (T', 96, 48): the silhouette on the canvas (0 or 255), cut at the box and resized with padding, by the nearest pixel",
+        "denoise": "float16 (T', 4, 96, 48): the box of 7-rgb (256x128) scaled to 768x384, encoded by the VAE of Stable Diffusion v1.5, noised to step 700 with noise seeded by the segment, and denoised in one step of the UNet with an empty prompt; the predicted clean latent"
+    }
+}

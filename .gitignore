@@ -5,13 +5,24 @@
 !README.md
 !LICENCE
 
+!uv.lock
 !.python-version
 !pyproject.toml
+
+!configs/
+!configs/*
+!configs/**
 
 !docs/
 !docs/*
 !docs/**
 
+!scripts/
+!scripts/*
+!scripts/**
+
 !strider/
 !strider/*
 !strider/**
+
+__pycache__/
