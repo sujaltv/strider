@@ -1,0 +1,41 @@
+\begin{tabular}{@{}l l l r r r r r@{}}
+    \toprule
+    \multirow{2}{*}{\textbf{Protocol}} &
+    \multirow{2}{*}{\textbf{Challenge}} &
+    \multirow{2}{*}{\textbf{Condition}} &
+    \multicolumn{3}{c}{\textbf{Gallery}} &
+    \multicolumn{2}{c}{\textbf{Probe}} \\
+    \cmidrule(lr){4-6}\cmidrule(l){7-8}
+    & & &
+    \textbf{Clips} & \textbf{Subj.} & \textbf{Distr.} &
+    \textbf{Clips} & \textbf{Subj.} \\
+    \midrule
+    1.1 & \multirow{2}{*}{Clothing change} & Indoor only
+        & <<1.1:gallery:clips>> & <<1.1:gallery:subjects>> & <<1.1:gallery:distractors>>
+        & <<1.1:probe:clips>> & <<1.1:probe:subjects>> \\
+    1.2 &  & Indoor and outdoor
+        & <<1.2:gallery:clips>> & <<1.2:gallery:subjects>> & <<1.2:gallery:distractors>>
+        & <<1.2:probe:clips>> & <<1.2:probe:subjects>> \\
+    \midrule
+    2 & Temporal gap & Inter-phase subjects
+        & <<2:gallery:clips>> & <<2:gallery:subjects>> & <<2:gallery:distractors>>
+        & <<2:probe:clips>> & <<2:probe:subjects>> \\
+    \midrule
+    3 & Elevation & Elevated probe
+        & <<3:gallery:clips>> & <<3:gallery:subjects>> & <<3:gallery:distractors>>
+        & <<3:probe:clips>> & <<3:probe:subjects>> \\
+    \midrule
+    4.1 & \multirow{4}{*}{Distance} & Probe $\geq$100\,m
+        & <<4.1:gallery:clips>> & <<4.1:gallery:subjects>> & <<4.1:gallery:distractors>>
+        & <<4.1:probe:clips>> & <<4.1:probe:subjects>> \\
+    4.2 &  & Probe $\geq$250\,m
+        & <<4.2:gallery:clips>> & <<4.2:gallery:subjects>> & <<4.2:gallery:distractors>>
+        & <<4.2:probe:clips>> & <<4.2:probe:subjects>> \\
+    4.3 &  & Probe $\geq$500\,m
+        & <<4.3:gallery:clips>> & <<4.3:gallery:subjects>> & <<4.3:gallery:distractors>>
+        & <<4.3:probe:clips>> & <<4.3:probe:subjects>> \\
+    4.4 &  & Probe at 1\,km
+        & <<4.4:gallery:clips>> & <<4.4:gallery:subjects>> & <<4.4:gallery:distractors>>
+        & <<4.4:probe:clips>> & <<4.4:probe:subjects>> \\
+    \bottomrule
+\end{tabular}%

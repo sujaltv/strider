@@ -1,0 +1,408 @@
+{
+  "about": "Published in-domain results of the benchmarked methods, for comparison with STRIDER (strider evaluate plot).",
+  "methods": {
+    "biggait": {
+      "gait3d": {
+        "rank1": null,
+        "map": null,
+        "setting": "",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "No published result: the dataset releases no RGB frames, so this RGB-based method cannot be run on it."
+      },
+      "grew": {
+        "rank1": null,
+        "map": null,
+        "setting": "",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "No published result: the dataset releases no RGB frames, so this RGB-based method cannot be run on it."
+      },
+      "ccpg": {
+        "rank1": 87.2,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; BigGait-S (DINOv2 ViT-S/14), RGB",
+        "source": "Ye, Fan, Ma, Liu, Yu, 'BigGait: Learning Gait Representation You Want by Large Vision Models', CVPR 2024, arXiv 2402.19122",
+        "urls": [
+          "https://doi.org/10.1109/cvpr52733.2024.00027"
+        ],
+        "table": "Table 3",
+        "note": "CL 82.6, UP 85.9, DN 87.1, BG 93.1, mean 87.2. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol. ReID protocol (Table 9): CL 89.6, UP 93.2, DN 95.2, BG 97.2, mean 93.8 (also DenoisingGait Table 1)."
+      }
+    },
+    "biggergait": {
+      "gait3d": {
+        "rank1": null,
+        "map": null,
+        "setting": "",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "No published result: the dataset releases no RGB frames, so this RGB-based method cannot be run on it."
+      },
+      "grew": {
+        "rank1": null,
+        "map": null,
+        "setting": "",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "No published result: the dataset releases no RGB frames, so this RGB-based method cannot be run on it."
+      },
+      "ccpg": {
+        "rank1": 93.3,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; BiggerGait (ungrouped, 12 layers) on DINOv2-S, RGB",
+        "source": "Ye, Narayan, Patel, 'Identity World Model: Recognizing People in an Imagined Latent World', arXiv 2611.25204, 2026 (re-report); per-condition values from Ye, Fan, Huang, Luo, Li, Yu, Liu, 'BiggerGait: Unlocking Gait Recognition with Layer-wise Representations from Large Vision Models', NeurIPS 2025, arXiv 2505.18132",
+        "urls": [
+          "https://arxiv.org/abs/2611.25204",
+          "https://doi.org/10.52202/085713-2465"
+        ],
+        "table": "IDWorld Table 1; BiggerGait Table 1",
+        "note": "CL 89.8, UP 92.1, DN 93.7, BG 97.5. BiggerGait's own Table 1 gives no mean; the mean 93.3 is read from IDWorld Table 1, which re-reports the same four values. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol. Alternatives: BiggerGait* (grouped, DINOv2-S) CL 89.0, UP 91.9, DN 94.0, BG 97.2, mean 93.0 (FoundationGait Table 4a); SAM-S 86.8/89.5/91.8/95.9, CLIP-S 81.0/86.2/89.7/96.9 (BiggerGait Table 1)."
+      }
+    },
+    "swingait": {
+      "gait3d": {
+        "rank1": 75,
+        "map": 67.2,
+        "setting": "Gait3D official test split (1,000 query sequences, rest gallery), silhouettes size-normalised to 64x44; SwinGait-3D",
+        "source": "Fan, Hou, Huang, Yu, 'Exploring Deep Models for Practical Gait Recognition' (DeepGaitV2/SwinGait), arXiv 2303.03301, 2023",
+        "urls": [
+          "https://arxiv.org/abs/2303.03301"
+        ],
+        "table": "Table 4",
+        "note": "Rank-5 86.7. SwinGait-2D: 69.4 rank-1, 61.6 mAP."
+      },
+      "grew": {
+        "rank1": 79.3,
+        "map": null,
+        "setting": "GREW official test set (6,000 IDs, 2 probe / 2 gallery sequences each), without distractors; GREW reports rank-1 only; SwinGait-3D",
+        "source": "Fan, Hou, Huang, Yu, 'Exploring Deep Models for Practical Gait Recognition' (DeepGaitV2/SwinGait), arXiv 2303.03301, 2023",
+        "urls": [
+          "https://arxiv.org/abs/2303.03301"
+        ],
+        "table": "Table 4",
+        "note": "Rank-5 88.9, rank-10 91.8. SwinGait-2D: 70.8."
+      },
+      "ccpg": {
+        "rank1": null,
+        "map": null,
+        "setting": "No result under the CCPG gait protocol found",
+        "source": "Fan, Hou, Huang, Yu, 'Exploring Deep Models for Practical Gait Recognition' (DeepGaitV2/SwinGait), arXiv 2303.03301, 2023",
+        "urls": [
+          "https://arxiv.org/abs/2303.03301"
+        ],
+        "table": "Table 6",
+        "note": "SwinGait reports CCPG only under the original CCPG paper's protocol (SwinGait-3D: CL-Full 80.7 R-1 / 49.3 mAP, CL-UP 92.0 / 72.1, CL-DN 83.7 / 67.7; no BG, no mean). Not comparable with the gait-protocol means used for the other methods (e.g. DeepGaitV2 is 90.3 CL-Full there but 78.6 CL under the gait protocol), so left null."
+      }
+    },
+    "foundationgait": {
+      "gait3d": {
+        "rank1": 79.3,
+        "map": 74,
+        "setting": "Gait3D official test split (1,000 query sequences, rest gallery), silhouettes size-normalised to 64x44; FoundationGait-0.13B pretrained on WebGait-2M, then fine-tuned on Gait3D",
+        "source": "Ye, Fan, Narayan, Wu, Luo, Li, Patel, 'Silhouette-based Gait Foundation Model' (FoundationGait), arXiv 2512.00691 v3",
+        "urls": [
+          "https://arxiv.org/abs/2512.00691"
+        ],
+        "table": "Table 4(c)",
+        "note": "Rank-5 89.5. FoundationGait-0.03B: 77.7 rank-1. Self-supervised only (Table 3): 48.0 rank-1."
+      },
+      "grew": {
+        "rank1": null,
+        "map": null,
+        "setting": "No supervised or fine-tuned GREW result",
+        "source": "Ye, Fan, Narayan, Wu, Luo, Li, Patel, 'Silhouette-based Gait Foundation Model' (FoundationGait), arXiv 2512.00691 v3",
+        "urls": [
+          "https://arxiv.org/abs/2512.00691"
+        ],
+        "table": "Table 3",
+        "note": "Only a self-supervised (no-label, WebGait-2M pretraining that includes the GREW train split) rank-1 is reported: 29.4 (0.13B), 29.1 (0.03B). Not comparable with supervised results, so left null."
+      },
+      "ccpg": {
+        "rank1": 87.2,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; FoundationGait-0.13B fine-tuned on CCPG",
+        "source": "Ye, Fan, Narayan, Wu, Luo, Li, Patel, 'Silhouette-based Gait Foundation Model' (FoundationGait), arXiv 2512.00691 v3",
+        "urls": [
+          "https://arxiv.org/abs/2512.00691"
+        ],
+        "table": "Table 4(a)",
+        "note": "CL 84.0, UP 87.5, DN 85.5, BG 91.7, mean 87.2. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol. 0.03B: 80.0/86.0/83.7/90.8, mean 85.1."
+      }
+    },
+    "gaitgraph2": {
+      "gait3d": {
+        "rank1": 11.1,
+        "map": null,
+        "setting": "Gait3D official test split; 2D keypoints, OpenGait re-implementation",
+        "source": "Fan, Ma, Jin, Shen, Yu, 'SkeletonGait: Gait Recognition Using Skeleton Maps', AAAI 2024, arXiv 2311.13444 (re-report)",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v38i2.27933"
+        ],
+        "table": "Table 3",
+        "note": "GaitGraph2's own paper reports only CASIA-B and OUMVLP-Pose. mAP shown as '-' in SkeletonGait Table 3. Same 11.1 in MultiGait++ Table 5."
+      },
+      "grew": {
+        "rank1": 33.5,
+        "map": null,
+        "setting": "GREW official test set (6,000 IDs, 2 probe / 2 gallery sequences each), without distractors; GREW reports rank-1 only; OpenGait re-implementation",
+        "source": "Fan, Ma, Jin, Shen, Yu, 'SkeletonGait: Gait Recognition Using Skeleton Maps', AAAI 2024, arXiv 2311.13444 (re-report)",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v38i2.27933"
+        ],
+        "table": "Table 3",
+        "note": "Same 33.5 in MultiGait++ Table 5."
+      },
+      "ccpg": {
+        "rank1": 5.6,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; 2D keypoints",
+        "source": "Ye, Fan, Ma, Liu, Yu, 'BigGait: Learning Gait Representation You Want by Large Vision Models', CVPR 2024, arXiv 2402.19122 (re-report)",
+        "urls": [
+          "https://doi.org/10.1109/cvpr52733.2024.00027"
+        ],
+        "table": "Table 3",
+        "note": "CL 5.0, UP 5.3, DN 5.8, BG 6.2, mean 5.6. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol. Same values in FoundationGait Table 4(a). SkeletonGait Table 4 (original CCPG protocol): CL-Full 5.0 R-1 / 2.4 mAP."
+      }
+    },
+    "gaittr": {
+      "gait3d": {
+        "rank1": 6.6,
+        "map": null,
+        "setting": "Gait3D official test split; 2D keypoints, OpenGait re-implementation",
+        "source": "Fan, Ma, Jin, Shen, Yu, 'SkeletonGait: Gait Recognition Using Skeleton Maps', AAAI 2024, arXiv 2311.13444 (re-report)",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v38i2.27933"
+        ],
+        "table": "Table 3",
+        "note": "GaitTR's own paper reports only CASIA-B. mAP shown as '-' in SkeletonGait Table 3. Same 6.6 in MultiGait++ Table 5."
+      },
+      "grew": {
+        "rank1": 54.5,
+        "map": null,
+        "setting": "GREW official test set (6,000 IDs, 2 probe / 2 gallery sequences each), without distractors; GREW reports rank-1 only; OpenGait re-implementation",
+        "source": "Fan, Ma, Jin, Shen, Yu, 'SkeletonGait: Gait Recognition Using Skeleton Maps', AAAI 2024, arXiv 2311.13444 (re-report)",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v38i2.27933"
+        ],
+        "table": "Table 3",
+        "note": "Same 54.5 in MultiGait++ Table 5."
+      },
+      "ccpg": {
+        "rank1": 17.5,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; 2D keypoints",
+        "source": "Ye, Fan, Ma, Liu, Yu, 'BigGait: Learning Gait Representation You Want by Large Vision Models', CVPR 2024, arXiv 2402.19122 (re-report)",
+        "urls": [
+          "https://doi.org/10.1109/cvpr52733.2024.00027"
+        ],
+        "table": "Table 3",
+        "note": "CL 15.7, UP 18.3, DN 18.5, BG 17.5, mean 17.5. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol. Per-condition mAP (MultiGait++ Table 4): CL 9.7, UP 16.1, DN 16.4, BG 15.3. SkeletonGait Table 4 (original CCPG protocol): CL-Full 24.3 R-1 / 9.7 mAP."
+      }
+    },
+    "skeletongait": {
+      "gait3d": {
+        "rank1": 38.1,
+        "map": 28.9,
+        "setting": "Gait3D official test split (1,000 query sequences, rest gallery), skeleton maps size-normalised to 64x44",
+        "source": "Fan, Ma, Jin, Shen, Yu, 'SkeletonGait: Gait Recognition Using Skeleton Maps', AAAI 2024, arXiv 2311.13444",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v38i2.27933"
+        ],
+        "table": "Table 3",
+        "note": "Rank-5 56.7, mINP 16.1."
+      },
+      "grew": {
+        "rank1": 77.4,
+        "map": null,
+        "setting": "GREW official test set (6,000 IDs, 2 probe / 2 gallery sequences each), without distractors; GREW reports rank-1 only; skeleton maps",
+        "source": "Fan, Ma, Jin, Shen, Yu, 'SkeletonGait: Gait Recognition Using Skeleton Maps', AAAI 2024, arXiv 2311.13444",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v38i2.27933"
+        ],
+        "table": "Table 3",
+        "note": ""
+      },
+      "ccpg": {
+        "rank1": 50.9,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; skeleton maps",
+        "source": "Ye, Fan, Narayan, Wu, Luo, Li, Patel, 'Silhouette-based Gait Foundation Model' (FoundationGait), arXiv 2512.00691 v3 (re-report); also Jin, Fan, Chen, Yu, 'Exploring More from Multiple Gait Modalities for Human Identification' (MultiGait++), AAAI 2025, arXiv 2412.11495",
+        "urls": [
+          "https://arxiv.org/abs/2512.00691",
+          "https://doi.org/10.1609/aaai.v39i4.32432"
+        ],
+        "table": "FoundationGait Table 4(a); MultiGait++ Table 4",
+        "note": "CL 40.4, UP 48.5, DN 53.0, BG 61.7, mean 50.9. Per-condition mAP (MultiGait++ Table 4): CL 20.8, UP 35.8, DN 40.3, BG 48.1. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol. SkeletonGait's own Table 4 uses the original CCPG protocol instead: CL-Full 52.4 R-1 / 20.8 mAP, CL-UP 65.4 / 35.8, CL-DN 72.8 / 40.3."
+      }
+    },
+    "parsinggait": {
+      "gait3d": {
+        "rank1": 76.2,
+        "map": 68.15,
+        "setting": "Gait3D-Parsing (Gait3D official split with 11-part parsing input from CDGNet), 64x44",
+        "source": "Zheng, Liu, Wang, Wang, Yan, Liu, 'Parsing is All You Need for Accurate Gait Recognition in the Wild', ACM MM 2023, arXiv 2308.16739",
+        "urls": [
+          "https://doi.org/10.1145/3581783.3612052"
+        ],
+        "table": "Table 2",
+        "note": "Rank-5 89.1 (in text). GaitBase on silhouettes in the same table: 58.7 / 49.54."
+      },
+      "grew": {
+        "rank1": null,
+        "map": null,
+        "setting": "No published result",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "Evaluated on Gait3D-Parsing only; GREW releases no parsing or RGB."
+      },
+      "ccpg": {
+        "rank1": null,
+        "map": null,
+        "setting": "No result under the CCPG gait protocol found",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "Own paper has no CCPG result. A CVPR 2026 supplement (HyperGait, Zheng et al.) reportedly gives ParsingGait under the original CCPG protocol (CL/UP/DN only), but it could not be opened (HTTP 403) and is a different protocol, so left null."
+      }
+    },
+    "gaitedge": {
+      "gait3d": {
+        "rank1": null,
+        "map": null,
+        "setting": "",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "No published result: the dataset releases no RGB frames, so this RGB-based method cannot be run on it."
+      },
+      "grew": {
+        "rank1": null,
+        "map": null,
+        "setting": "",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "No published result: the dataset releases no RGB frames, so this RGB-based method cannot be run on it."
+      },
+      "ccpg": {
+        "rank1": 72.2,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; RGB with end-to-end segmentation",
+        "source": "Ye, Fan, Ma, Liu, Yu, 'BigGait: Learning Gait Representation You Want by Large Vision Models', CVPR 2024, arXiv 2402.19122 (re-report)",
+        "urls": [
+          "https://doi.org/10.1109/cvpr52733.2024.00027"
+        ],
+        "table": "Table 3",
+        "note": "CL 66.9, UP 74.0, DN 70.6, BG 77.1, mean 72.2. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol. GaitEdge's own paper reports only CASIA-B* and TTG-200. ReID protocol (DenoisingGait Table 1): CL 73.0, UP 83.5, DN 82.0, BG 87.8, mean 81.6."
+      }
+    },
+    "skeletongait++": {
+      "gait3d": {
+        "rank1": 77.6,
+        "map": 70.3,
+        "setting": "Gait3D official test split (1,000 query sequences, rest gallery), silhouettes size-normalised to 64x44; silhouettes plus skeleton maps",
+        "source": "Fan, Ma, Jin, Shen, Yu, 'SkeletonGait: Gait Recognition Using Skeleton Maps', AAAI 2024, arXiv 2311.13444",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v38i2.27933"
+        ],
+        "table": "Table 3",
+        "note": "Rank-5 89.4, mINP 42.6."
+      },
+      "grew": {
+        "rank1": 85.8,
+        "map": null,
+        "setting": "GREW official test set (6,000 IDs, 2 probe / 2 gallery sequences each), without distractors; GREW reports rank-1 only; silhouettes plus skeleton maps",
+        "source": "Fan, Ma, Jin, Shen, Yu, 'SkeletonGait: Gait Recognition Using Skeleton Maps', AAAI 2024, arXiv 2311.13444",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v38i2.27933"
+        ],
+        "table": "Table 3",
+        "note": ""
+      },
+      "ccpg": {
+        "rank1": 83.7,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; silhouettes plus skeleton maps",
+        "source": "Ye, Fan, Ma, Liu, Yu, 'BigGait: Learning Gait Representation You Want by Large Vision Models', CVPR 2024, arXiv 2402.19122 (re-report); also Jin, Fan, Ma, Zhou, Chen, Yu, 'On Denoising Walking Videos for Gait Recognition' (DenoisingGait), CVPR 2025, arXiv 2505.18582",
+        "urls": [
+          "https://doi.org/10.1109/cvpr52733.2024.00027",
+          "https://doi.org/10.1109/cvpr52734.2025.01152"
+        ],
+        "table": "BigGait Table 3; DenoisingGait Table 1",
+        "note": "CL 79.1, UP 83.9, DN 81.7, BG 89.9, mean 83.7. Per-condition mAP (MultiGait++ Table 4): CL 63.6, UP 81.2, DN 79.3, BG 87.0. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol. ReID protocol (DenoisingGait Table 1): mean 93.8. Own paper (SkeletonGait Table 4, original CCPG protocol): CL-Full 90.1 / 63.6 mAP, CL-UP 95.4 / 81.1, CL-DN 92.5 / 79.4."
+      }
+    },
+    "multigait++": {
+      "gait3d": {
+        "rank1": 85.4,
+        "map": 80.5,
+        "setting": "Gait3D official test split; two-branch variant (silhouette plus parsing, MultiGait++s+p), 64x44",
+        "source": "Jin, Fan, Chen, Yu, 'Exploring More from Multiple Gait Modalities for Human Identification' (MultiGait++), AAAI 2025, arXiv 2412.11495",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v39i4.32432"
+        ],
+        "table": "Table 5",
+        "note": "Rank-5 94.9, mINP 65.2. Gait3D releases no flow, so the flow branch is dropped; parsing is the authors' own."
+      },
+      "grew": {
+        "rank1": 93.4,
+        "map": null,
+        "setting": "GREW official test set (6,000 IDs, 2 probe / 2 gallery sequences each), without distractors; GREW reports rank-1 only; two-branch variant (silhouette plus flow, MultiGait++s+f)",
+        "source": "Jin, Fan, Chen, Yu, 'Exploring More from Multiple Gait Modalities for Human Identification' (MultiGait++), AAAI 2025, arXiv 2412.11495",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v39i4.32432"
+        ],
+        "table": "Table 5",
+        "note": "GREW releases no parsing, so the parsing branch is dropped."
+      },
+      "ccpg": {
+        "rank1": 87.6,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; full model (silhouette, parsing, flow)",
+        "source": "Jin, Fan, Chen, Yu, 'Exploring More from Multiple Gait Modalities for Human Identification' (MultiGait++), AAAI 2025, arXiv 2412.11495",
+        "urls": [
+          "https://doi.org/10.1609/aaai.v39i4.32432"
+        ],
+        "table": "Table 4",
+        "note": "CL 83.9, UP 89.0, DN 86.0, BG 91.5, mean 87.6. Per-condition mAP: CL 68.5, UP 85.8, DN 82.5, BG 88.9. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol."
+      }
+    },
+    "denoisinggait": {
+      "gait3d": {
+        "rank1": null,
+        "map": null,
+        "setting": "",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "No published result: the dataset releases no RGB frames, so this RGB-based method cannot be run on it."
+      },
+      "grew": {
+        "rank1": null,
+        "map": null,
+        "setting": "",
+        "source": "",
+        "urls": [],
+        "table": "",
+        "note": "No published result: the dataset releases no RGB frames, so this RGB-based method cannot be run on it."
+      },
+      "ccpg": {
+        "rank1": 89.5,
+        "map": null,
+        "setting": "CCPG gait evaluation protocol (OpenGait-style; IDs 100-199 test), mean rank-1 over CL, UP, DN, BG; RGB plus silhouettes",
+        "source": "Jin, Fan, Ma, Zhou, Chen, Yu, 'On Denoising Walking Videos for Gait Recognition' (DenoisingGait), CVPR 2025, arXiv 2505.18582",
+        "urls": [
+          "https://doi.org/10.1109/cvpr52734.2025.01152"
+        ],
+        "table": "Table 1",
+        "note": "CL 84.0, UP 88.0, DN 90.1, BG 95.9, mean 89.5. Headline value is the mean of CL/UP/DN/BG rank-1, as reported. No mean mAP is reported under this protocol. ReID protocol: CL 91.8, UP 95.8, DN 96.4, BG 98.7, mean 95.7."
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+---
+# The models, the families of their inputs, the protocols and the datasets
+# of the published results, as the plots and the table of the results read
+# them. Every mapping is in the order of the paper.
+
+# The name and the family of the inputs of every model (a file
+# configs/MODEL.yaml).
+models:
+  biggait: {name: BigGait, family: RGB}
+  biggergait: {name: BiggerGait, family: RGB}
+  swingait: {name: SwinGait, family: Silhouettes}
+  foundationgait: {name: FoundationGait, family: Silhouettes}
+  gaitgraph2: {name: GaitGraph2, family: 2D pose}
+  gaittr: {name: GaitTR, family: 2D pose}
+  skeletongait: {name: SkeletonGait, family: 2D pose}
+  parsinggait: {name: ParsingGait, family: Parts segmentation}
+  gaitedge: {name: GaitEdge, family: "Optical flow, 3D mesh, hybrid"}
+  skeletongait++:
+    {name: SkeletonGait++, family: "Optical flow, 3D mesh, hybrid"}
+  multigait++: {name: MultiGait++, family: "Optical flow, 3D mesh, hybrid"}
+  denoisinggait:
+    {name: DenoisingGait, family: "Optical flow, 3D mesh, hybrid"}
+
+# The fill of a bar (face colour and hatch), the marker, and the name under
+# a model's name, of every family.
+families:
+  RGB:
+    bar: {face: black, hatch: ""}
+    marker: {marker: "o", color: black}
+    subtitle: RGB
+  Silhouettes:
+    bar: {face: white, hatch: ""}
+    marker: {marker: "s", color: black, markerfacecolor: white}
+    subtitle: silhouettes
+  2D pose:
+    bar: {face: white, hatch: "////"}
+    marker: {marker: "^", color: black}
+    subtitle: 2D pose
+  Parts segmentation:
+    bar: {face: white, hatch: "...."}
+    marker: {marker: "D", color: black, markerfacecolor: white}
+    subtitle: parts segmentation
+  "Optical flow, 3D mesh, hybrid":
+    bar: {face: white, hatch: "xxxx"}
+    marker: {marker: "+", color: black}
+    subtitle: hybrid
+
+# The short name of every protocol, and what it tests, at length and in
+# brief.
+protocols:
+  protocol_1_1: {name: P1.1, test: "clothing,\nindoor only", brief: indoor}
+  protocol_1_2: {name: P1.2, test: "clothing,\nall", brief: all}
+  protocol_2: {name: P2, test: temporal, brief: temporal}
+  protocol_3: {name: P3, test: elevation, brief: elevation}
+  protocol_4_1: {name: P4.1, test: "≥100 m", brief: "≥100 m"}
+  protocol_4_2: {name: P4.2, test: "≥250 m", brief: "≥250 m"}
+  protocol_4_3: {name: P4.3, test: "≥500 m", brief: "≥500 m"}
+  protocol_4_4: {name: P4.4, test: "1 km", brief: "1 km"}
+
+# The name and the marker of every dataset of the published results.
+datasets:
+  gait3d: {name: Gait3D, marker: {marker: "o", color: black}}
+  grew: {name: GREW, marker: {marker: "x", color: black}}
+  ccpg: {name: CCPG, marker: {marker: "+", color: black}}
+...

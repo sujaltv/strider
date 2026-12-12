@@ -23,7 +23,8 @@ r"""The columns of ``stats.csv``, the table of the video headers."""
 class Data:
     r"""Everything that the plots read from a dataset. Each source is read
     once, and only when a plot asks for it: the manifest, the protocols, the
-    boxes of the subject and the headers of the videos.
+    boxes of the subject, the segments of its tracklets and the headers of
+    the videos.
 
     :raises FileNotFoundError: Raises an error if ``root`` holds no
         ``manifest.csv``.
@@ -146,6 +147,33 @@ class Data:
             heights[i] = (bbox[:, 4] - bbox[:, 2]).astype(float32)
 
         return heights
+
+    @cached_property
+    def segments(self) -> dict[int, list[int]]:
+        r"""The frames of every segment (a run of rows of one tracklet in
+        the bbox store, as the OpenGait format cuts it), per clip id of the
+        gallery or the probe of any protocol."""
+
+        from itertools import pairwise
+
+        from numpy import diff, flatnonzero, load
+
+        clips = {
+            i
+            for parts in self.protocols.values()
+            for side in ("enrolment", "probe")
+            for i in parts[side]
+        }
+        segments = {}
+        for i in sorted(clips):
+            key = self.manifest.key[i]
+            with self.read(self.root, "bbox", self.version, key) as fh:
+                bbox = load(fh, allow_pickle=False)
+            # column 5 is the tracklet
+            bounds = [0, *(flatnonzero(diff(bbox[:, 5])) + 1), len(bbox)]
+            segments[i] = [b - a for a, b in pairwise(bounds) if b > a]
+
+        return segments
 
     @cached_property
     def videos(self) -> DataFrame:

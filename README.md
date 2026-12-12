@@ -240,6 +240,9 @@ The dataset can be structured in three ways, for three different purposes:
      --annotations v0
    ```
 
+To obtain the various statistics of the dataset reported, run `strider stats
+--dataset FLAT_DIR`.
+
 ## Training
 
 The models with which the dataset is benchmarked come from their implementation
@@ -285,6 +288,53 @@ saved at `--derived DERIVED_DIR`, once per model; pass the same `--derived
 DERIVED_DIR` when training.
 
 For more CLI API, run `strider train --help`.
+
+## Evaluation
+
+Trained models are evaluated on the eight protocols, with enrolment as the
+gallery. To evaluate, run:
+
+```sh
+strider evaluate \
+    --model MODEL_NAME [MODEL_NAME ...] \
+    --models MODELS_DIR \
+    --results RESULTS_DIR \
+    --dataset OPEN_GAIT_DIR \
+    --source FLAT_DIR
+    ... # GPU/SLURM configs
+```
+
+`MODELS_DIR` is the `--output DEST_DIR` of training; without `--model`, every
+trained model in it is evaluated. Each model writes its embeddings and
+`results.csv` (rank-1, rank-5 and mAP per protocol) to
+`RESULTS_DIR/MODEL_NAME/`, and its results into its model card. The results
+of all models are gathered in `RESULTS_DIR/results.csv`. A run that
+stops resumes where it stopped; `strider evaluate --list` shows which models
+are trained and evaluated.
+
+The models that need `--prepare` for training need it for evaluation too, for
+the clips of the protocols. Pass the same `--derived DERIVED_DIR` as in
+training:
+
+```sh
+strider evaluate \
+    --prepare \
+    ...
+```
+
+Of these, only `denoisinggait` needs GPUs to prepare; prepare it on its own.
+
+To plot and tabulate the results (`result-*.pdf` and `results.tex`), run:
+
+```sh
+strider evaluate plot \
+    --results RESULTS_DIR/results.csv \
+    --dataset FLAT_DIR \
+    --output PLOTS_DIR
+```
+
+For more CLI API, run `strider evaluate --help` and `strider evaluate plot
+--help`.
 
 ## Licensing
 

@@ -344,7 +344,8 @@ def missing(store: str, seqs: list[str], derived: Path) -> int:
     r"""Returns how many segments a derived store lacks.
 
     :param str store: The store (a key of :py:data:`STORES`).
-    :param list[str] seqs: The segments (``TRAIN_SEQS`` of a partition).
+    :param list[str] seqs: The segments (``TRAIN_SEQS`` or ``TEST_SEQS`` of
+        a partition).
     :param Path derived: Root of the derived stores.
 
     :returns int: The number of segments without the last file of the
@@ -370,10 +371,12 @@ def prepare(
     configs: Path,
     min_frames: int = 15,
     subjects: int | None = None,
+    seqs: list[str] | None = None,
     **kwargs,
 ) -> None:
     r"""This function writes the derived store of a model for its training
-    segments. It is the target of a rank; the ranks share the segments.
+    segments, or for other segments. It is the target of a rank; the ranks
+    share the segments.
 
     Resumable: a segment whose last file exists is not written again.
 
@@ -387,6 +390,9 @@ def prepare(
         Default: ``15``.
     :param int | None subjects: Only the first this many training subjects,
         for trials. Default: ``None`` (all).
+    :param list[str] | None seqs: The segments to write, as
+        ``SUBJECT-TYPE-SEGMENT`` (`e.g.`, those of evaluation), in place of
+        the training segments. Default: ``None``.
     :param dict kwargs: Keyword arguments that the wrapper passes to a rank
         (``global_rank``, ``local_rank`` and ``platform``, among others).
 
@@ -456,7 +462,8 @@ def prepare(
 
     root = derived / store
     if (root / "meta.json").exists():
-        if loads((root / "meta.json").read_text()) != meta:
+        # through JSON, as the file was, so that a tuple equals its list
+        if loads((root / "meta.json").read_text()) != loads(dumps(meta)):
             raise ValueError(
                 f"{root} holds a store of other annotations or parameters. "
                 "Write into a new directory."
@@ -465,7 +472,8 @@ def prepare(
         with atomic(root / "meta.json") as tmp:
             tmp.write_text(dumps(meta, indent=2) + "\n")
 
-    seqs = partition(dataset, source, min_frames, subjects)["TRAIN_SEQS"]
+    if seqs is None:
+        seqs = partition(dataset, source, min_frames, subjects)["TRAIN_SEQS"]
     last = f"{list(STORES[store])[-1]}.npy"
 
     for seq in share(seqs, global_rank, platform):

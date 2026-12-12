@@ -43,6 +43,10 @@ if TYPE_CHECKING:
 
     from .data import Data
 
+_MIN_FRAMES = 15
+r"""The frames of the longest segment below which a clip is empty; the
+default of ``strider evaluate --min-frames``."""
+
 PLOTS = {
     "cameras-per-subject": (1, 1),
     "clip-length": (1, 1),
@@ -971,6 +975,76 @@ class Statistics:
         return fig
 
 
+def __protocol_counts(data: Data) -> dict[str, str]:
+    r"""Returns the clips and subjects of the gallery and of the probe of
+    every protocol, and the distractors (gallery subjects without a probe
+    clip), by their placeholders in ``static/stats.tex``.
+
+    :param Data data: The dataset.
+
+    :returns dict[str, str]: The counts, with thousands separators.
+    """
+
+    from .tables import short
+
+    subjects = data.manifest.subject_id
+    values = {}
+
+    for protocol, parts in data.protocols.items():
+        name = short(protocol)
+        sides = {
+            "gallery": parts["enrolment"],
+            "probe": parts["probe"],
+        }
+        found = {s: set(subjects.loc[ids]) for s, ids in sides.items()}
+        counts = {
+            f"{name}:{side}:{count}": n
+            for side, ids in sides.items()
+            for count, n in (
+                ("clips", len(ids)),
+                ("subjects", len(found[side])),
+            )
+        }
+        counts[f"{name}:gallery:distractors"] = len(
+            found["gallery"] - found["probe"]
+        )
+        values |= {key: f"{n:,}" for key, n in counts.items()}
+
+    return values
+
+
+def __split_counts(data: Data) -> dict[str, str]:
+    r"""Returns the clips of the gallery and of the probe of every
+    protocol, and how many of them are empty (no segment of at least
+    :py:data:`_MIN_FRAMES` frames), by their placeholders in
+    ``static/eval-splits.tex``.
+
+    :param Data data: The dataset.
+
+    :returns dict[str, str]: The counts, with thousands separators.
+    """
+
+    from .tables import short
+
+    values = {}
+
+    for protocol, parts in data.protocols.items():
+        name = short(protocol)
+        for side, ids in (
+            ("gallery", parts["enrolment"]),
+            ("probe", parts["probe"]),
+        ):
+            empty = sum(
+                max(data.segments[i], default=0) < _MIN_FRAMES for i in ids
+            )
+            for count, n in (("clips", len(ids)), ("empty", empty)):
+                values[f"{name}:{side}:{count}"] = f"{n:,}".replace(
+                    ",", "{,}"
+                )
+
+    return values
+
+
 def stats(
     dataset: Path,
     output: Path,
@@ -982,8 +1056,11 @@ def stats(
 ) -> None:
     r"""This function plots the statistics of a dataset, one file per plot
     (``stats-NAME.EXTENSION``), each the size of its cells of a table across
-    the text width of the paper. The headers of the videos are kept in
-    ``stats.csv`` beside the plots, and reused while the clips are the same.
+    the text width of the paper, and writes the tables of the protocols
+    (``stats.tex``) and of their empty clips (``eval-splits.tex``), from
+    the templates of the same names under ``static/``. The headers of the
+    videos are kept in ``stats.csv`` beside the plots, and reused while the
+    clips are the same.
 
     :param Path dataset: Root of the flat structure or of the shards.
     :param Path output: Where the plots go.
@@ -998,7 +1075,9 @@ def stats(
     :param bool refresh: Whether to read the headers of the videos again.
         Default: ``False``.
 
-    :raises ValueError: Raises an error on an unknown plot.
+    :raises ValueError: Raises an error on an unknown plot, or if a
+        template under ``static/`` and ``protocols.yaml`` differ in their
+        protocols.
     """
 
     from ddpw.io import IO
@@ -1007,6 +1086,7 @@ def stats(
     from .data import Data
     from .style import RC, save
     from .style import size as cell_size
+    from .tables import tabulate
 
     plots, cells = plots or list(PLOTS), cells or {}
     if unknown := (set(plots) | set(cells)) - set(PLOTS):
@@ -1018,6 +1098,14 @@ def stats(
     use("Agg")
     data = Data(dataset, output, annotations, refresh)
     output.mkdir(parents=True, exist_ok=True)
+
+    for name, values in (
+        ("stats", __protocol_counts),
+        ("eval-splits", __split_counts),
+    ):
+        file = output / f"{name}.tex"
+        tabulate(name, values(data), file)
+        IO.print(f"Wrote {file}.")
 
     with rc_context(RC):
         for name in plots:
