@@ -11,8 +11,8 @@ if TYPE_CHECKING:
 def clips(source: Path) -> dict[str, dict[str, list[int]]]:
     r"""Returns the clips of enrolment and of probe of every protocol.
 
-    :param Path source: Root of the flat structure, which holds
-        ``protocols.yaml``.
+    :param Path source: Root of the shards or of the flat structure,
+        which holds ``protocols.yaml``.
 
     :returns dict[str, dict[str, list[int]]]: Per protocol (`e.g.`,
         ``protocol_1_1``), its ``enrolment`` and ``probe`` clips, in the
@@ -43,7 +43,7 @@ def segments(
     none is that long.
 
     :param Path dataset: Root of the OpenGait format.
-    :param Path source: Root of the flat structure.
+    :param Path source: Root of the shards or of the flat structure.
     :param int min_frames: A clip's segments shorter than this are left out,
         unless all of them are. Default: ``15``.
     :param int | None subjects: Only the first this many evaluation

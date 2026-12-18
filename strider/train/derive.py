@@ -322,21 +322,23 @@ def __denoise(
 
 
 def __masks(folder: Path, source: Path, annotations: str) -> ndarray:
-    r"""Returns the silhouettes on the canvas of a segment, from the flat
-    structure.
+    r"""Returns the silhouettes on the canvas of a segment, from the shards
+    or the flat structure.
 
     :returns ndarray: uint8 ``(T, 256, 192)`` of zeros and ones.
     """
 
     from numpy import load, unpackbits
 
-    from strider.fs import flat
+    from strider.fs.utils import reader
 
     key = f"{folder.parents[1].name}/{folder.name.split('-')[0]}"
     rows = load(folder / "6-frames.npy")[:, 1]
-    path = flat.locate(source, "silhouettes", annotations, key)
 
-    with load(path, allow_pickle=False) as store:
+    with (
+        reader(source)(source, "silhouettes", annotations, key) as fh,
+        load(fh, allow_pickle=False) as store,
+    ):
         return unpackbits(store["mask"][rows], axis=-1, count=192)
 
 
@@ -382,7 +384,7 @@ def prepare(
 
     :param str model: The model (a file ``configs/MODEL.yaml``).
     :param Path dataset: Root of the OpenGait format.
-    :param Path source: Root of the flat structure.
+    :param Path source: Root of the shards or of the flat structure.
     :param Path derived: Root of the derived stores.
     :param Path weights: Directory of the pretrained weights.
     :param Path configs: Directory of the model configs.
@@ -462,8 +464,11 @@ def prepare(
 
     root = derived / store
     if (root / "meta.json").exists():
-        # through JSON, as the file was, so that a tuple equals its list
-        if loads((root / "meta.json").read_text()) != loads(dumps(meta)):
+        # through JSON, as the file was, so that a tuple equals its list;
+        # where the source sits is a note, and the shards hold the very
+        # files of the flat structure
+        found = loads((root / "meta.json").read_text())
+        if found | {"source": None} != loads(dumps(meta | {"source": None})):
             raise ValueError(
                 f"{root} holds a store of other annotations or parameters. "
                 "Write into a new directory."

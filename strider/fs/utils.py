@@ -6,8 +6,9 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from pathlib import Path
+    from typing import BinaryIO
 
     from ddpw import Platform
 
@@ -59,3 +60,22 @@ def share(work: list, global_rank: int, platform: Platform) -> list:
             # a CPU or an MPS platform runs as one process, whatever the
             # world size
             return work
+
+
+def reader(root: Path) -> Callable[[Path, str, str, str], BinaryIO]:
+    r"""Returns what opens a file of a clip in a root, given the root, the
+    kind, the version and the key.
+
+    :param Path root: Root of the shards or of the flat structure.
+
+    :returns Callable[[Path, str, str, str], BinaryIO]: The reader of the
+        shards if the root holds ``data/index.csv``, else that of the flat
+        structure.
+    """
+
+    from . import flat, shards
+
+    if (root / "data" / "index.csv").is_file():
+        return shards.read
+
+    return flat.read

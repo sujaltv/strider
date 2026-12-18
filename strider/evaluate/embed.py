@@ -350,7 +350,7 @@ def evaluate(
 
     :param list[str] models: The models (files ``configs/MODEL.yaml``).
     :param Path dataset: Root of the OpenGait format.
-    :param Path source: Root of the flat structure.
+    :param Path source: Root of the shards or of the flat structure.
     :param Path output: Root of the trained models.
     :param Path results: Root of the results; a model's go in
         ``results/MODEL``.
@@ -439,7 +439,7 @@ def prepare(
 
     :param list[str] models: The models (files ``configs/MODEL.yaml``).
     :param Path dataset: Root of the OpenGait format.
-    :param Path source: Root of the flat structure.
+    :param Path source: Root of the shards or of the flat structure.
     :param Path derived: Root of the derived stores.
     :param Path weights: Directory of the pretrained weights.
     :param Path configs: Directory of the model configs.

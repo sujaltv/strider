@@ -131,7 +131,7 @@ def score(folder: Path, source: Path, metric: str) -> DataFrame:
 
     :param Path folder: The directory of the evaluation, which holds
         ``partition.json`` and ``embeddings/``.
-    :param Path source: Root of the flat structure.
+    :param Path source: Root of the shards or of the flat structure.
     :param str metric: ``euc`` or ``cos``.
 
     :returns DataFrame: The results, one protocol per row.

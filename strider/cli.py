@@ -96,7 +96,7 @@ def get_parser():
         "--dataset",
         type=Path,
         required=True,
-        help="Root of the flat structure or of the shards",
+        help="Root of the shards",
     )
     stats_parser.add_argument(
         "--output",
@@ -159,8 +159,8 @@ def get_parser():
     train_parser.add_argument(
         "--source",
         type=Path,
-        help="Root of the flat structure (for protocols.yaml and the "
-        "silhouettes on the canvas)",
+        help="Root of the shards (for protocols.yaml and the silhouettes "
+        "on the canvas)",
     )
     train_parser.add_argument(
         "--output",
@@ -259,8 +259,8 @@ def get_parser():
     evaluate_parser.add_argument(
         "--source",
         type=Path,
-        help="Root of the flat structure (for protocols.yaml and the "
-        "silhouettes on the canvas)",
+        help="Root of the shards (for protocols.yaml and the silhouettes "
+        "on the canvas)",
     )
     evaluate_parser.add_argument(
         "--derived",
@@ -324,7 +324,7 @@ def get_parser():
         "--dataset",
         type=Path,
         required=True,
-        help="Root of the flat structure or of the shards",
+        help="Root of the shards",
     )
     plot_parser.add_argument(
         "--output",

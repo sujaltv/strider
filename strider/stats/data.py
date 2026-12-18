@@ -58,12 +58,9 @@ class Data:
         the key: from the shards if the root holds ``data/index.csv``, else
         from the flat structure."""
 
-        from strider.fs import flat, shards
+        from strider.fs.utils import reader
 
-        if (self.root / "data" / "index.csv").is_file():
-            return shards.read
-
-        return flat.read
+        return reader(self.root)
 
     @property
     def version(self) -> str:

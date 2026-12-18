@@ -90,7 +90,7 @@ def card(
     :param dict spec: The model (see :py:func:`strider.train.models.models`).
     :param Path folder: The directory of the model.
     :param Path dataset: Root of the OpenGait format.
-    :param Path source: Root of the flat structure.
+    :param Path source: Root of the shards or of the flat structure.
     :param Path derived: Root of the derived stores.
     :param Path weights: Directory of the pretrained weights.
     :param Platform platform: Platform-related configurations.

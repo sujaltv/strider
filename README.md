@@ -84,7 +84,7 @@ strider train \
     --model MODEL_NAME \
     --configs CONFIGS_DIR \
     --dataset OPEN_GAIT_DIR \
-    --source FLAT_DIR \
+    --source SHARDS_DIR \
     --output DEST_DIR
     ... # GPU/SLURM configs
 ```
@@ -120,7 +120,7 @@ strider evaluate \
     --models MODELS_DIR \
     --results RESULTS_DIR \
     --dataset OPEN_GAIT_DIR \
-    --source FLAT_DIR
+    --source SHARDS_DIR
     ... # GPU/SLURM configs
 ```
 
@@ -149,7 +149,7 @@ To plot and tabulate the results (`result-*.pdf` and `results.tex`), run:
 ```sh
 strider evaluate plot \
     --results RESULTS_DIR/results.csv \
-    --dataset FLAT_DIR \
+    --dataset SHARDS_DIR \
     --output PLOTS_DIR
 ```
 

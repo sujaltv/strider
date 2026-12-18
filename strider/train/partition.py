@@ -12,8 +12,8 @@ def __clips(source: Path) -> tuple[set[int], set[int]]:
     r"""Returns the training clips and the evaluation clips of the
     protocols.
 
-    :param Path source: Root of the flat structure, which holds
-        ``protocols.yaml``.
+    :param Path source: Root of the shards or of the flat structure,
+        which holds ``protocols.yaml``.
 
     :returns tuple[set[int], set[int]]: The clips of training, and those of
         enrolment or probe in any protocol.
@@ -55,7 +55,7 @@ def partition(
     the number of their frames (``FRAMES``).
 
     :param Path dataset: Root of the OpenGait format.
-    :param Path source: Root of the flat structure.
+    :param Path source: Root of the shards or of the flat structure.
     :param int min_frames: Segments shorter than this are left out.
         Default: ``15``.
     :param int | None subjects: Only the first this many training subjects,

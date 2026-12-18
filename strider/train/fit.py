@@ -223,7 +223,7 @@ def train(
 
     :param str model: The model (a file ``configs/MODEL.yaml``).
     :param Path dataset: Root of the OpenGait format.
-    :param Path source: Root of the flat structure.
+    :param Path source: Root of the shards or of the flat structure.
     :param Path output: Root of the models; the model goes in
         ``output/MODEL``.
     :param Path derived: Root of the derived stores.

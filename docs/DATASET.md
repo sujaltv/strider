@@ -182,4 +182,4 @@ purposes:
    ```
 
 To obtain the various statistics of the dataset reported, run `strider stats
---dataset FLAT_DIR`.
+--dataset SHARDS_DIR`.
